@@ -1,5 +1,5 @@
 // UroStock service worker – cache app shell; data always fetched live from Apps Script
-const CACHE = 'urostock-v4';
+const CACHE = 'urostock-v5';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

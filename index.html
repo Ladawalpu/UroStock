@@ -218,7 +218,7 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--blue)}
         <div id="itemAdmin" style="margin-top:12px"></div>
       </div>
     </div>
-    <p class="note" style="text-align:center">UroStock v1.2</p>
+    <p class="note" style="text-align:center">UroStock v1.3</p>
   </section>
 </main>
 
@@ -273,9 +273,9 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 
 /* ---------- data layer ---------- */
 function normalize(d){
-  const items = (d.items||[]).map(i => ({...i, min:Number(i.min)||0, order:Number(i.order)||0,
+  const items = (d.items||[]).filter(i=>String(i.name||'').trim()).map((i,k) => ({...i, id:String(i.id||'row'+k), code:String(i.code??''), name:String(i.name), unit:String(i.unit??''), cat:String(i.cat??''), min:Number(i.min)||0, order:Number(i.order)||0,
     active: !(i.active===false || i.active==='FALSE' || i.active==='false')}));
-  const txs = (d.txs||[]).map(t => ({...t, qty:Number(t.qty)||0, date:String(t.date).slice(0,10),
+  const txs = (d.txs||[]).map(t => ({...t, id:String(t.id), itemId:String(t.itemId), qty:Number(t.qty)||0, date:String(t.date).slice(0,10),
     voided: (t.voided===true || t.voided==='TRUE' || t.voided==='true')}));
   return {items, txs};
 }
@@ -394,10 +394,10 @@ function renderStock(){
     const c = it.cat||'ทั่วไป', p = col[c];
     if(!catSel && c!==lastCat){ html+=`<div class="cat" style="${cvars(p)}"><i></i>${esc(c)}</div>`; lastCat=c; }
     const v = bal[it.id]||0;
-    html += `<div class="item" style="${cvars(p)}" onclick="openTx('${it.id}','OUT')">
+    html += `<div class="item" style="${cvars(p)}" data-id="${esc(it.id)}">
       <div class="qty ${level(v,it)}"><b>${v}</b><span>${esc(it.unit||'')}</span></div>
       <div class="info"><div class="nm">${esc(it.name)}</div><div class="sub">${esc(it.code||'')}${it.min?` · ขั้นต่ำ ${it.min}`:''}</div></div>
-      <button class="btn sm manage" onclick="event.stopPropagation();openTx('${it.id}','OUT')">จัดการ</button>
+      <button class="btn sm manage">จัดการ</button>
     </div>`;
   });
   $('#list').innerHTML = html;
@@ -474,7 +474,8 @@ $('#ov').addEventListener('click', e=>{ if(e.target.id==='ov') closeSheet(); });
 
 let txCtx = null;
 function openTx(id, type){
-  const it = state.items.find(i=>i.id===id); const cur = balances()[id]||0;
+  id = String(id); const it = state.items.find(i=>i.id===id);
+  if(!it) return toast('ไม่พบรายการนี้ ลองแตะปุ่มสถานะมุมขวาบนเพื่อโหลดใหม่'); const cur = balances()[id]||0;
   txCtx = {id, type, cur};
   openSheet(`<h2>${esc(it.name)}</h2><div class="note">คงเหลือปัจจุบัน <b>${cur}</b> ${esc(it.unit)}</div>
     <div class="seg"><button class="OUT" onclick="setTxType('OUT')">− ตัดใช้</button><button class="IN" onclick="setTxType('IN')">+ รับเข้า</button></div>
@@ -504,7 +505,7 @@ async function saveTx(){
   else { $('#txGo').disabled=false; $('#txGo').textContent='บันทึก'; }
 }
 function voidTx(id){
-  const t = state.txs.find(x=>x.id===id); const it = state.items.find(i=>i.id===t.itemId)||{name:'',unit:''};
+  const t = state.txs.find(x=>x.id===String(id)); if(!t) return; const it = state.items.find(i=>i.id===t.itemId)||{name:'',unit:''};
   openSheet(`<h2>ยกเลิกรายการนี้?</h2><p class="note">${TYPE_TH[t.type]} ${esc(it.name)} ${t.qty} ${esc(it.unit)} · ${thDate(t.date)}<br>ยอดคงเหลือจะถูกคืนกลับ (ประวัติยังเก็บไว้)</p>
     <label class="f">ชื่อผู้ยกเลิก</label><input class="t" id="vBy" value="${esc(LS.get('user',''))}">
     <div class="row" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">ไม่ยกเลิก</button><button class="btn danger" style="flex:2" onclick="doVoid('${id}')">ยืนยันยกเลิก</button></div>`);
@@ -593,6 +594,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 }));
 document.querySelectorAll('.stat').forEach(s=>s.addEventListener('click',()=>{ filter=s.dataset.f; renderStock(); }));
 $('#q').addEventListener('input', renderStock);
+$('#list').addEventListener('click', e=>{ const c=e.target.closest('.item'); if(c) openTx(c.dataset.id,'OUT'); });
 $('#hDate').addEventListener('change', renderHist); $('#hType').addEventListener('change', renderHist);
 $('#rMonth').value = today().slice(0,7); $('#rMonth').addEventListener('change', renderReport);
 $('#setUser').value = LS.get('user',''); $('#setUser').addEventListener('change', e=>{ LS.set('user', e.target.value.trim()); toast('บันทึกชื่อแล้ว'); });
