@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>UroStock</title>
 <meta name="theme-color" content="#2f6a8a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,9 @@
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,button,input,select,textarea,.item,.tab,.stat{touch-action:manipulation}
+input,select,textarea{font-size:16px}
+html{-webkit-text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px}
 button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
@@ -118,7 +121,7 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--blue)}
 .cnt-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .cnt-row .nm{flex:1;font-size:14.5px}
 .cnt-row .cur{font-size:12.5px;color:var(--mute);width:62px;text-align:right}
-.cnt-row input{width:76px;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.cnt-row input{width:76px;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:center}
 .cnt-row input.chg{border-color:var(--warn);background:var(--warn-l)}
 /* print */
 #print{display:none}
@@ -218,7 +221,7 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--blue)}
         <div id="itemAdmin" style="margin-top:12px"></div>
       </div>
     </div>
-    <p class="note" style="text-align:center">UroStock v1.3</p>
+    <p class="note" style="text-align:center">UroStock v1.4</p>
   </section>
 </main>
 
